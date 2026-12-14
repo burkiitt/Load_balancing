@@ -5,5 +5,6 @@ import java.util.List;
 
 public interface BalancingStrategy {
     String name();
-    WorkerNode choose(List<WorkerNode> workers);
+    /** Selects a worker and reserves one active-request slot before returning it. */
+    WorkerNode chooseAndReserve(List<WorkerNode> workers,long requestSequence);
 }

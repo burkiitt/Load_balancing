@@ -1,0 +1,23 @@
+{
+  "base_url": "http://localhost:8080",
+  "output_file": "data/experiment2/raw_requests.csv",
+  "requests": 300,
+  "concurrency": 24,
+  "request_rate": 0,
+  "duration_seconds": 0,
+  "workload": "uniform",
+  "workloads": ["uniform", "non_uniform"],
+  "concurrencies": [8, 24],
+  "uniform_delay_ms": 100,
+  "classes_ms": {"light": 50, "medium": 200, "heavy": 500},
+  "proportions": {"light": 0.6, "medium": 0.3, "heavy": 0.1},
+  "algorithms": ["ROUND_ROBIN", "LEAST_CONNECTIONS", "POWER_OF_TWO", "WEIGHTED_ROUND_ROBIN"],
+  "repetitions": 3,
+  "warmup_requests": 30,
+  "seed": 820,
+  "workers": {
+    "worker-1": {"weight": 5, "capacity_delay_factor": 0.6},
+    "worker-2": {"weight": 3, "capacity_delay_factor": 1.0},
+    "worker-3": {"weight": 2, "capacity_delay_factor": 1.5}
+  }
+}
