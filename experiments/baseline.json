@@ -1,0 +1,19 @@
+{
+  "base_url": "http://localhost:8080",
+  "requests": 300,
+  "concurrency": 24,
+  "request_rate": 0,
+  "duration_seconds": 0,
+  "workload": "non_uniform",
+  "workloads": ["uniform", "non_uniform", "bursty"],
+  "concurrencies": [8, 24],
+  "classes_ms": {"light": 50, "medium": 200, "heavy": 500},
+  "proportions": {"light": 0.6, "medium": 0.3, "heavy": 0.1},
+  "algorithms": ["ROUND_ROBIN", "LEAST_CONNECTIONS", "POWER_OF_TWO", "WEIGHTED_ROUND_ROBIN"],
+  "repetitions": 3,
+  "warmup_requests": 30,
+  "burst_size": 50,
+  "burst_rate": 40,
+  "quiet_rate": 5,
+  "seed": 410
+}

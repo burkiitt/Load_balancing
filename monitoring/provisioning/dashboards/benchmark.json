@@ -1,0 +1,17 @@
+{
+  "id": null,
+  "uid": "load-balancing-benchmark",
+  "title": "Load Balancing Benchmark",
+  "tags": ["research", "load-balancing"],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {"id": 1, "title": "Incoming requests per second", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"expr": "sum(rate(http_server_requests_seconds_count{uri=\"/api/v1/route\"}[1m]))", "legendFormat": "route requests/s"}], "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}},
+    {"id": 2, "title": "Route P95 latency", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{uri=\"/api/v1/route\"}[5m])))", "legendFormat": "P95 seconds"}], "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}},
+    {"id": 3, "title": "JVM heap used", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"expr": "jvm_memory_used_bytes{area=\"heap\"}", "legendFormat": "{{instance}}"}], "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}},
+    {"id": 4, "title": "Live active requests by worker", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"expr": "benchmark_worker_active_requests", "legendFormat": "{{worker}}"}], "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}}
+  ],
+  "time": {"from": "now-15m", "to": "now"}
+}

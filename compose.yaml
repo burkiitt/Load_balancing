@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: benchmark
+      POSTGRES_USER: benchmark
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-benchmark}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U benchmark -d benchmark"], interval: 5s, timeout: 3s, retries: 20}
+    networks: [bench]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis-data:/data]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 20}
+    networks: [bench]
+  worker-1:
+    build: .
+    environment: &app-env
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/benchmark"
+      SPRING_DATASOURCE_USERNAME: benchmark
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-benchmark}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      BENCHMARK_WORKERS: "${BENCHMARK_WORKERS:-worker-1=http://worker-1:8080;1,worker-2=http://worker-2:8080;1,worker-3=http://worker-3:8080;1}"
+      WORKER_ID: worker-1
+      WORKER_CAPACITY_DELAY_FACTOR: ${WORKER_1_DELAY_FACTOR:-1.0}
+    depends_on: {postgres: {condition: service_healthy}, redis: {condition: service_healthy}}
+    networks: [bench]
+  worker-2:
+    build: .
+    environment:
+      <<: *app-env
+      WORKER_ID: worker-2
+      WORKER_CAPACITY_DELAY_FACTOR: ${WORKER_2_DELAY_FACTOR:-1.0}
+    depends_on: {postgres: {condition: service_healthy}, redis: {condition: service_healthy}}
+    networks: [bench]
+  worker-3:
+    build: .
+    environment:
+      <<: *app-env
+      WORKER_ID: worker-3
+      WORKER_CAPACITY_DELAY_FACTOR: ${WORKER_3_DELAY_FACTOR:-1.0}
+    depends_on: {postgres: {condition: service_healthy}, redis: {condition: service_healthy}}
+    networks: [bench]
+  load-balancer:
+    build: .
+    ports: ["${LB_PORT:-8080}:8080"]
+    environment:
+      <<: *app-env
+      WORKER_ID: load-balancer
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      worker-1: {condition: service_started}
+      worker-2: {condition: service_started}
+      worker-3: {condition: service_started}
+    networks: [bench]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["9090:9090"]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    depends_on: [load-balancer]
+    networks: [bench]
+  grafana:
+    image: grafana/grafana:12.2.0
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    volumes: ["./monitoring/provisioning:/etc/grafana/provisioning:ro"]
+    depends_on: [prometheus]
+    networks: [bench]
+networks: {bench: {driver: bridge}}
+volumes: {postgres-data: {}, redis-data: {}}

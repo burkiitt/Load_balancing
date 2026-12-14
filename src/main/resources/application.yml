@@ -1,0 +1,25 @@
+server:
+  port: ${SERVER_PORT:8080}
+spring:
+  application.name: load-balancing-benchmark
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/benchmark}
+    username: ${SPRING_DATASOURCE_USERNAME:benchmark}
+    password: ${SPRING_DATASOURCE_PASSWORD:benchmark}
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  data.redis:
+    host: ${SPRING_DATA_REDIS_HOST:localhost}
+    port: ${SPRING_DATA_REDIS_PORT:6379}
+management:
+  endpoints.web.exposure.include: health,info,prometheus,metrics
+  endpoint.health.show-details: always
+logging:
+  structured:
+    format.console: logstash
+benchmark:
+  workers: ${BENCHMARK_WORKERS:worker-1=http://worker-1:8080;1,worker-2=http://worker-2:8080;1,worker-3=http://worker-3:8080;1}
+  health-check-ms: ${HEALTH_CHECK_MS:5000}
